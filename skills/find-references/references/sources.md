@@ -1,6 +1,6 @@
 # Sources
 
-Where references come from: what each source is good for, what its licence and attribution ask, and its limits. `find_references` reaches the first eleven. The person brings the rest, through their own uploads, links and connectors, except what's refused (Refused as references, below).
+Where references come from: what each source is good for, what its licence and attribution ask, and its limits. `find_references` reaches the first nine. The person brings the rest, through their own uploads, links and connectors, except what's refused (Refused as references, below).
 
 Taking a picture into a Style is still use under its source's terms; "only a reference" doesn't change that. So every reference keeps its `source`, `sourceUrl`, `licence` and `author`. `get_style` returns them, and the service can find every Style holding a source if its owner asks for it to be taken out.
 
@@ -42,12 +42,6 @@ Taking a picture into a Style is still use under its source's terms; "only a ref
 
 - **Good for:** space and science.
 - **Licence:** generally not copyrighted. Name NASA as the source, imply no endorsement, never use its insignia; people shown keep their own rights.
-
-### Smithsonian Open Access (`source: "smithsonian"`) and Europeana (`source: "europeana"`)
-
-- **Good for:** Smithsonian: design objects, textiles, Americana. Europeana: European posters, prints and photographs.
-- **Licence:** Smithsonian is CC0 only. Europeana is Public Domain Mark, CC0, CC BY or CC BY-SA: check the item's page. A Europeana picture sits on its museum's own host, so it is kept as `link` with its page, licence and author.
-- **Limits:** each is skipped, with a note, while the service has no key for it.
 
 ### Are.na (`source: "arena"`, through `arenaChannel`)
 
