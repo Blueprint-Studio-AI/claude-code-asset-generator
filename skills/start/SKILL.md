@@ -32,7 +32,7 @@ If the user asks for Blueprint Studio or Asset Generator by name, use it for tha
 
 ## First run
 
-1. **Read the account.** Call `get_workspace_context` once, without `brandId`. Pass `pluginVersion: "2.14.10"` (this plugin's release) so it can say when a newer plugin is out. If the tools aren't signed in, use the host's sign-in for Blueprint Studio. In Claude Code, run `/mcp`, pick `plugin:blueprint-studio:asset-generator` and choose Authenticate. Carry on once `get_workspace_context` answers.
+1. **Read the account.** Call `get_workspace_context` once, without `brandId`. Pass `pluginVersion: "2.15.0"` (this plugin's release) so it can say when a newer plugin is out. If the tools aren't signed in, use the host's sign-in for Blueprint Studio. In Claude Code, run `/mcp`, pick `plugin:blueprint-studio:asset-generator` and choose Authenticate. Carry on once `get_workspace_context` answers.
 2. **Two lines, real numbers.** Line one: Asset Generator makes images for their product or brand (hero images, icons, social posts) and saves each one to their library. Line two: their plan and balance, from `account.creditSummary` and `defaultImage`. For example: "You're on Free with {credits left} welcome credits (one-time, until {date}), and a default image costs {defaultImage credits}." Fill in only numbers the call returned. Credits are weighted, so never say one image is one credit.
 3. **Brand setup in the browser, when offered.** If the answer has `gettingStarted.brandSetupInBrowser`, lead with it: Blueprint can set up their brand in their browser in about 7 minutes, and every image after that matches it. Give its `url` as a link and offer to open it in their browser; open it only if they say yes. It opens in the Blueprint Studio account the browser is signed in to, so they should use the one they connected here. Offer the starters below in the same turn, as the other way to begin.
 4. **Three starters, one pick.** Offer exactly three, plus "or describe yours in one line". Use `gettingStarted.suggestedUserPrompts` when present; if they pick the brand one, follow the `brand-setup` skill and offer a first image in the new brand after. Otherwise offer a hero image for their website, an app icon and a social post, naming the product when the project's README makes it obvious. Ask once, with the host's question tool if it has one.
@@ -45,7 +45,7 @@ If the user asks for Blueprint Studio or Asset Generator by name, use it for tha
 - **Reading and leaving.** The account call alone isn't a welcome. Offer the starters in the same turn.
 - **Can't afford a first image.** When `gettingStarted.nextStep` or `canAffordImage` says so, show `nextStep` and hand the person `plansUrl`, where they can compare plans and pay. Offer to open it in their browser and open it only if they say yes. Then stop. Don't retry.
 - **A timed-out check.** It doesn't mean the image failed. Call `get_generation_status` again with the same `jobId`. Never start another generation because a request or a check timed out: that charges twice.
-- **A newer plugin.** If the answer has `pluginUpdate`, tell the user once, in one sentence, with its `nextStep`, then carry on.
+- **A newer plugin.** If the answer has `pluginUpdate`, do what its `nextStep` says (it may be nothing to tell the user), then carry on.
 
 ## Limits
 

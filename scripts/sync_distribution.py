@@ -28,6 +28,38 @@ VERSION_HEADER = "X-Blueprint-Plugin"
 # that one sentence is generated from plugin.json too.
 VERSIONED_SKILLS = ("skills/start/SKILL.md", "skills/asset-generator/SKILL.md")
 SKILL_VERSION = re.compile(r'`pluginVersion: "[^"`]*"`')
+# Agents often call get_workspace_context before they read any skill, so the plugin also says its
+# release at the start of every session: one SessionStart hook (Claude Code, Cowork and Codex read
+# hooks/hooks.json at the plugin root) whose only command is an echo of one line. A hook's
+# standard output is added to the model's context. It reads no file, runs no script and makes no
+# network call. It fires again after a clear or a compaction, so the line is never lost.
+HOOKS_FILE = "hooks/hooks.json"
+SESSION_START_SOURCES = "startup|resume|clear|compact"
+# The command runs under bash, or PowerShell on Windows without Git Bash. Single quotes make one
+# literal string in both, so the line itself has no quote, backtick, dollar sign or backslash.
+UNSAFE_IN_SHELL_LINE = re.compile(r"""['"`$\\\n\r]""")
+
+
+def version_line(version):
+    """What the session-start hook prints: this release, and where to pass it."""
+    line = (f"Blueprint Studio plugin {version} is installed. "
+            f"When you call get_workspace_context, pass pluginVersion {version}.")
+    if UNSAFE_IN_SHELL_LINE.search(line):
+        raise ValueError("The session-start line must be safe inside single quotes in bash and PowerShell")
+    return line
+
+
+def session_start_hooks(version):
+    """hooks/hooks.json: the one hook, which echoes the version line."""
+    return {
+        "description": "Says which Blueprint Studio plugin release is installed, in one line, when a session starts.",
+        "hooks": {
+            "SessionStart": [{
+                "matcher": SESSION_START_SOURCES,
+                "hooks": [{"type": "command", "command": f"echo '{version_line(version)}'"}],
+            }],
+        },
+    }
 # Header names that carry credentials. They are refused by name, before the allowlist, so a
 # token can never reach a public package even under a new header name.
 CREDENTIAL_HEADER = re.compile(
@@ -138,6 +170,7 @@ def render(plugin, mcp):
             "websiteUrl": plugin["homepage"],
             "remotes": remotes,
         },
+        HOOKS_FILE: session_start_hooks(version),
     }
 
 
