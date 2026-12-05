@@ -62,6 +62,7 @@ Codex:
 
 ```text
 codex plugin marketplace upgrade blueprint-studio-marketplace
+codex plugin add blueprint-studio@blueprint-studio-marketplace
 ```
 
 Then start a new Codex session.
