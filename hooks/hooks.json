@@ -1,0 +1,16 @@
+{
+  "description": "Says which Blueprint Studio plugin release is installed, in one line, when a session starts.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Blueprint Studio plugin 2.15.0 is installed. When you call get_workspace_context, pass pluginVersion 2.15.0.'"
+          }
+        ]
+      }
+    ]
+  }
+}

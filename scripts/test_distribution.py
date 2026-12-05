@@ -3,10 +3,14 @@ import hashlib
 import json
 import re
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 
-from sync_distribution import ROOT, VERSION_HEADER, VERSIONED_SKILLS, render, sync
+from sync_distribution import (
+    HOOKS_FILE, ROOT, VERSION_HEADER, VERSIONED_SKILLS, render, session_start_hooks, sync, version_line,
+)
 
 # Claude Code 2.10.1 and earlier: the exact .mcp.json from before 2.10.0, whose sign-ins
 # Claude Code users still have.
@@ -80,8 +84,9 @@ class DistributionTests(unittest.TestCase):
             for skill in VERSIONED_SKILLS:
                 (root / skill).parent.mkdir(parents=True)
                 (root / skill).write_text((ROOT / skill).read_text())
-            # mcp.json too: its version header is generated from plugin.json.
-            self.assertEqual(len(sync(root, check=True)), 5)
+            # mcp.json too: its version header is generated from plugin.json. And hooks/hooks.json.
+            self.assertEqual(len(sync(root, check=True)), 6)
+            self.assertIn(HOOKS_FILE, sync(root, check=True))
             self.assertFalse((root / "server.json").exists())
             sync(root)
             self.assertEqual(sync(root), [])
@@ -89,6 +94,10 @@ class DistributionTests(unittest.TestCase):
             path.write_text("{}\n")
             self.assertEqual(sync(root, check=True), [".claude-plugin/plugin.json"])
             self.assertEqual(path.read_text(), "{}\n")
+            sync(root)
+            hooks = root / HOOKS_FILE
+            hooks.write_text(hooks.read_text().replace(self.plugin["version"], "0.0.1"))
+            self.assertEqual(sync(root, check=True), [HOOKS_FILE])
 
     def test_refuses_secret_bearing_or_unsupported_connections(self):
         for change in [{"headers": {"Authorization": "Bearer test"}},
@@ -193,6 +202,56 @@ class DistributionTests(unittest.TestCase):
             (root / VERSIONED_SKILLS[0]).write_text("No version here.\n")
             with self.assertRaises(ValueError):
                 sync(root, check=True)
+
+    def test_session_start_hook_says_the_current_version(self):
+        # Agents call get_workspace_context before they read a skill, so the release is also
+        # said when a session starts: one SessionStart hook whose standard output (one line)
+        # goes into the model's context. Claude Code, Cowork and Codex read hooks/hooks.json
+        # at the plugin root; no manifest names it.
+        version = self.plugin["version"]
+        hooks = json.loads((ROOT / HOOKS_FILE).read_text())
+        self.assertEqual(hooks, session_start_hooks(version))
+        self.assertEqual(set(hooks), {"description", "hooks"})
+        self.assertEqual(set(hooks["hooks"]), {"SessionStart"})
+        [group] = hooks["hooks"]["SessionStart"]
+        # Again after a clear or a compaction, so the line is never lost.
+        self.assertEqual(group["matcher"], "startup|resume|clear|compact")
+        [hook] = group["hooks"]
+        self.assertEqual(set(hook), {"type", "command"})
+        self.assertEqual(hook["type"], "command")
+        line = version_line(version)
+        self.assertEqual(hook["command"], f"echo '{line}'")
+        self.assertEqual(line.count(version), 2)
+        self.assertIn(f"pass pluginVersion {version}.", line)
+        self.assertIn("get_workspace_context", line)
+        self.assertLess(len(line), 160)
+        # One echo of one literal string: no file, script, variable, pipe or network call.
+        # Single quotes are literal in bash and PowerShell alike, so nothing inside may end them
+        # or expand.
+        self.assertNotRegex(line, r"""['"`$\\;|&<>(){}\n]""")
+        self.assertNotIn("CLAUDE_PLUGIN_ROOT", hook["command"])
+        for manifest in [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]:
+            self.assertNotIn("hooks", json.loads((ROOT / manifest).read_text()))
+        # Every release's line passes the same check, pre-releases included.
+        for other in ["3.0.0-beta.1", "10.0.0+build.5"]:
+            self.assertIn(other, session_start_hooks(other)["hooks"]["SessionStart"][0]["hooks"][0]["command"])
+
+    def test_session_start_hook_prints_its_line_in_the_shells_on_this_machine(self):
+        version = self.plugin["version"]
+        command = json.loads((ROOT / HOOKS_FILE).read_text())["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+        shells = [["bash", "-c"], ["sh", "-c"], ["pwsh", "-NoProfile", "-Command"],
+                  ["powershell", "-NoProfile", "-Command"]]
+        ran = 0
+        for shell in shells:
+            if not shutil.which(shell[0]):
+                continue
+            ran += 1
+            with self.subTest(shell=shell[0]):
+                result = subprocess.run([*shell, command], capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.strip(), version_line(version))
+                self.assertEqual(result.stderr, "")
+        self.assertGreater(ran, 0)
 
     def test_prevents_license_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
