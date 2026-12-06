@@ -7,6 +7,8 @@ description: Builds reusable Styles in Blueprint Studio by testing drafts side b
 
 A Style is a saved look: palette, light, materials, line and texture. Every image made with its `styleId` shares it. A Style made from reference images is images only unless you add text; a Style with no references needs text.
 
+**Lead with images.** When the references are good (they show the look you want, consistently, and they're the person's or chosen by them), make the Style images only: the images in `inputs`, and no description. Add at most a short note on what to take from them, a sentence or two: `imagesOnly: true` with the note as `stylePrompt` (up to 280 characters), such as "the palette and grain, not the subjects". The note is sent after the line that points the model at the images, and only when the images go. Write a full description only when there are no good references, or when a trial shows the images alone miss what the person wants.
+
 **The rule: try the drafts side by side on three different prompts, and keep the one the person chooses.** Their picks inform the choice; the tally doesn't make it. One good image is not a Style.
 
 ## Numbers
@@ -19,7 +21,7 @@ Measured on Blueprint Studio's MCP server, 28 Sep to 16 Oct 2026.
 On 25 Styles run through the production generation path, 12 to 13 Nov 2026:
 
 - With images only, the reference's subject leaked into 42% of images and text was printed in 32%. With each analysis model's text added, the subject leaked into 54 to 64% and text was printed in up to 46%.
-- One score, the match to the look, favoured one analysis model's text. So test it: one draft images only, one with text.
+- One score, the match to the look, favoured one analysis model's text. So test it: one draft images only, one with a short note on what to take, and one with a full description only when there's reason to think words help.
 
 ## Steps
 
@@ -28,10 +30,12 @@ No `start_style_trial` among your tools (search for it first if tools load on de
 1. **Read what's there.** `list_styles` in the workspace, with the same `brandId` on every call; `list_styles` with `drafts: true` lists drafts already made. `get_style` on the nearest ones shows their references and text in full. Look at the user's references; they go in `inputs` in the same forms as for `generate_asset` (a link, an upload or a saved image).
 2. **Split the look from the layout.** The treatment (palette, light, materials, line, texture) goes in the drafts. Subject and placement (what's shown, where the empty space is) go in each prompt.
 3. **Plan 2 to 5 drafts that differ from the first in one thing each.** A trial holds 6, so one stays free for an idea mid-trial. Drafts meant to differ in their references need pictures of their own, since drafts whose references come from the same five pictures converge: with too few, find references first with the `find-references` skill, one direction per draft. Each is a `variants` entry with a short `label` and one of:
-   - `inputs`: reference images (images only), plus `stylePrompt` to add text;
+   - `inputs`: reference images, images only. With `imagesOnly: true`, a `stylePrompt` is a short note on what to take from them; without it, `stylePrompt` is a full description;
    - `stylePrompt` alone: a Style from a description;
-   - `fromStyleId`: a copy of a Style's references and text. `keepReferences` keeps some of them, by the `number` `get_style` gives each reference (its `position` + 1); `inputs` adds new ones after those, or replaces them all without `keepReferences` (5 in all at most). `stylePrompt` replaces the text, or `imagesOnly: true` drops it (not both);
+   - `fromStyleId`: a copy of a Style's references and text. `keepReferences` keeps some of them, by the `number` `get_style` gives each reference (its `position` + 1); `inputs` adds new ones after those, or replaces them all without `keepReferences` (5 in all at most). `stylePrompt` replaces the text, or `imagesOnly: true` drops it, keeping a `stylePrompt` sent with it as the note;
    - `styleId`: a draft already made.
+
+   With good references, a first set is: A images only, B the same images with a note on what to take, C a different set of references images only. Keep whichever the person picks, even when it isn't the one with words.
 
    To improve a Style, pass it as `baseStyleId` and make the first draft an unchanged copy (`fromStyleId` alone), so the others have something to beat.
 4. **Write three prompts.** One close to the references and two with new subjects or compositions, each with its placement.
@@ -77,10 +81,12 @@ For a host that doesn't have them yet: a connection made before they were added,
 - Give every image the same settings: `imageSize: "1K"`, `quality: "medium"` where the model offers it, one `aspectRatio`.
 - Add up the credits (`list_models`, plus on the GPT models each draft's `imagesSent` from `list_styles`, with `drafts: true` for drafts), say the total and wait for a yes.
 - Start every prompt for every draft in one `generate_asset` call (up to 20 images, each with its draft's `styleId`) with a fresh `requestId` and `maxCredits` set to that total, check them in one `get_generation_status`, and show the images as its answer says.
-- Ask which they like for each prompt and keep the tally yourself, as picks out of prompts. A new idea mid-way is one more draft: price its images on the prompts already run, or let it join from the next prompt; either way each later prompt has one more image. Say the total and wait for a yes, for every extra prompt too, however few images. Keep the winner as its own Style (`update_style` with a `name` without "(draft)", and `draft: false` for a draft) and ask about the rest. Change the original instead only after they confirm it, naming it and saying that every image made with it from now on changes, for anyone who uses it: `update_style` with the winner's text (or `imagesOnly: true`) and references (`removeReferenceImages`, `addInputs`). On a typed original, new text takes its type off: say so first.
+- Ask which they like for each prompt and keep the tally yourself, as picks out of prompts. A new idea mid-way is one more draft: price its images on the prompts already run, or let it join from the next prompt; either way each later prompt has one more image. Say the total and wait for a yes, for every extra prompt too, however few images. Keep the winner as its own Style (`update_style` with a `name` without "(draft)", and `draft: false` for a draft) and ask about the rest. Change the original instead only after they confirm it, naming it and saying that every image made with it from now on changes, for anyone who uses it: `update_style` with the winner's text (or `imagesOnly: true`, with its note as `stylePrompt` if it has one) and references (`removeReferenceImages`, `addInputs`). On a typed original, new text takes its type off: say so first.
 
 ## Known failures
 
+- **A long description by default.** With good references, written words brought more subject leaking and printed text (Numbers). Start images only; use a note only to say which part of the images to take, and keep it to a sentence or two.
+- **A note sent as text.** With `imagesOnly: true` a `stylePrompt` is the note on what to take; without it, it's the Style's whole description, sent even when the images aren't. A note over 280 characters is refused: shorten it, or make it a description.
 - **Running before saying the total.** Price every trial, every extra prompt and every rerun for an added draft first, and run only after a yes, with `maxCredits` set to the total.
 - **The Style named in the prompt only.** Pass the `styleId`. Writing its name or pasting its text doesn't link the image to it.
 - **Layout baked into a draft.** "Subject on the right, empty left side" in a Style makes every image empty on the left. Keep placement in each prompt.

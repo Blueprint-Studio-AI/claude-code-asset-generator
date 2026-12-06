@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Blueprint Studio plugin 2.15.1 is installed. When you call get_workspace_context, pass pluginVersion 2.15.1.'"
+            "command": "echo 'Blueprint Studio plugin 2.15.2 is installed. When you call get_workspace_context, pass pluginVersion 2.15.2.'"
           }
         ]
       }
