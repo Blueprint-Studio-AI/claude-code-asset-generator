@@ -15,7 +15,7 @@ Measured on Blueprint Studio's MCP server.
 
 - Setups took a median 92 s from start to save when made from images, and 158 s from a website (1 Sep to 18 Oct 2026; a small sample, mostly our own tests).
 - After setup, images land in the brand only when the call says so: 1.3% of generations passed a `brandId` and 0.7% a saved Style (28 Sep to 16 Oct 2026).
-- The previews come from the account's free setup previews and use no credits.
+- The previews come from the account's free setup previews while they last; after that they use credits like any image, and the setup's previewCredits says how many.
 
 ## In the browser first
 
@@ -38,7 +38,7 @@ When `get_workspace_context` returns `gettingStarted.brandSetupInBrowser`, offer
 - **Forgetting the brand afterwards.** Without `brandId` and `styleId`, the next image goes to the personal library with no Style.
 - **Another setup while two are running** returns `SETUP_IN_PROGRESS`. Check the running one with `get_brand_setup` instead of starting over.
 - **A failed setup.** Show its `nextStep`. A website that blocks readers often works as 2 or 3 images instead.
-- **Free previews used up.** Setup still drafts the brand and Style; it skips the previews.
+- **Not enough credits for the previews.** Setup still drafts the brand and Style; it skips the previews (code GENERATION_LIMIT).
 
 ## Limits
 
