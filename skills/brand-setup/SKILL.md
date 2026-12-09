@@ -19,7 +19,7 @@ Measured on Blueprint Studio's MCP server.
 
 ## In the browser first
 
-When `get_workspace_context` returns `gettingStarted.brandSetupInBrowser`, offer that first: Blueprint sets up their brand in their browser in about 7 minutes. It researches their site, builds a brand page, tunes Styles with them and makes their first images. Give its `url` as a link and offer to open it; open it only if they say yes. It opens in the account their browser is signed in to, so they should use the one connected here. What it saves shows up here too: call `get_workspace_context` again when they're back. Follow the steps below when they'd rather set it up in the chat, or when there's no link.
+When `get_workspace_context` returns `gettingStarted.brandSetupInBrowser`, offer that first: Blueprint sets up their brand in their browser in about 7 minutes. It researches their site, builds a brand page, tunes Styles with them and makes their first images. Give its `url` as a link and follow its `help`, which says which account it opens in. Offer to open it in their browser and open it only if they say yes, except when `chosenOnConnect` is true: that link signs them in once, within 10 minutes, so never open or fetch it yourself. What it saves shows up here too: call `get_workspace_context` again when they're back. Follow the steps below when they'd rather set it up in the chat, or when there's no link.
 
 ## Steps
 
