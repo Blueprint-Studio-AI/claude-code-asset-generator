@@ -15,7 +15,7 @@ Measured on Blueprint Studio's MCP server.
 
 - Setups took a median 92 s from start to save when made from images, and 158 s from a website (1 Sep to 18 Oct 2026; a small sample, mostly our own tests).
 - After setup, images land in the brand only when the call says so: 1.3% of generations passed a `brandId` and 0.7% a saved Style (28 Sep to 16 Oct 2026).
-- The previews come from the account's free setup previews while they last; after that they use credits like any image, and the setup's previewCredits says how many.
+- The previews come from the account's free setup previews while they last; after that they use credits, and the setup's previewCredits says how many.
 
 ## In the browser first
 
