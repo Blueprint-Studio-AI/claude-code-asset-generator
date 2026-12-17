@@ -33,7 +33,7 @@ When `get_workspace_context` returns `gettingStarted.brandSetupInBrowser`, offer
 ## Known failures
 
 - **Social pages can't be read.** Instagram, Facebook, TikTok and Linktree pages fail. Ask for 2 or 3 images of their posts, products or logo and pass them as `imageUrls`.
-- **Saving before the person looked.** When it's their only brand, a saved brand is where their images go by default. Show the previews first.
+- **Saving before the person looked.** A saved brand is their latest, so it's where their images go when they name no brand. Show the previews first.
 - **The wrong logo from the site** (a favicon, a share image, a partner's logo). Save with `logo: false` and add the right file with the `official-logos` skill. A favicon that is their mark can still go in as their icon, and their own logo dressed for a season or a campaign is still theirs.
 - **Forgetting the brand afterwards.** Without `brandId` and `styleId`, the next image goes to the personal library with no Style.
 - **Another setup while two are running** returns `SETUP_IN_PROGRESS`. Check the running one with `get_brand_setup` instead of starting over.

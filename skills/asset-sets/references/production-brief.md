@@ -5,7 +5,7 @@ For a set made to a brief: an output folder, a credit budget, and a handoff some
 ## Before starting
 
 - **Keep to the brief.** Its workspace, its output folder and its budget. Don't widen it into brand administration or publishing.
-- **Resolve the workspace.** No `brandId` means the personal library. If `get_workspace_context` returns `library.defaultBrandId` (the user's only brand), use it unless told otherwise. Pass the same `brandId` on every call, checks included.
+- **Resolve the workspace.** No `brandId` means the personal library. Use the brand the user names, or their personal library if they ask for it; if they name neither, their latest brand they can make images in (the newest `createdAt` among `list_brands`' brands with `canWrite`), else their personal library. Pass the same `brandId` on every call, checks included.
 - **Pick a Style per item.** In a brand, pass the `styleId` that fits each item; with none, an image gets no Style. `isBrandDefault` in `list_styles` is only a suggestion.
 - **Budget in credits, not images.** Credits are weighted by model, size and quality. Price the set from `defaultImage` or `list_models` before starting, and keep it inside the budget.
 
